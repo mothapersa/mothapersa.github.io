@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mothapersa.github.io/sitemap.xml
