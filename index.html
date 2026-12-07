@@ -439,7 +439,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy);bo
 .consent{grid-column:1/-1;display:flex;gap:.7rem;align-items:flex-start;font-weight:400;font-size:.95rem;color:var(--muted);line-height:1.7}
 .consent input{width:20px;height:20px;min-height:0;margin-top:.25rem;accent-color:var(--navy);flex:none}
 .foot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:1rem}
-.status{font-size:.95rem;font-weight:500;color:var(--navy)}.status.err{color:#B42318}
+.status{font-size:.95rem;font-weight:500;color:var(--navy)}.status.err{color:#B42318}.status.ok{color:#067647;font-weight:700}
 .panel[hidden]{display:none}
 @media (max-width:900px){.join{grid-template-columns:1fr}}
 @media (max-width:560px){form{grid-template-columns:1fr}.tabs button{font-size:.92rem}.foot .btn{flex:1 1 100%}}
@@ -470,7 +470,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy);bo
           <div class="f full"><label for="p-type">نوع الشراكة</label><select id="p-type" name="نوع الشراكة" required><option value="">اختر</option><option>دعم برنامج محدد</option><option>رعاية دفعة أو فعالية</option><option>شراكة توظيف</option><option>شراكة معرفية أو تدريبية</option><option>أخرى</option></select></div>
           <div class="f full"><label for="p-msg">تفاصيل مختصرة</label><textarea id="p-msg" name="التفاصيل" rows="3"></textarea></div>
           <label class="consent"><input type="checkbox" required> أوافق على استخدام هذه البيانات للتواصل بشأن هذا الطلب فقط.</label>
-          <div class="foot"><button class="btn btn-navy" type="submit">أرسل طلب الشراكة</button><span class="status" role="status" aria-live="polite"></span></div>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><div class="foot"><button class="btn btn-navy" type="submit">أرسل طلب الشراكة</button><span class="status" role="status" aria-live="polite"></span></div>
         </form>
       </div>
       <div class="panel" id="p-vol" role="tabpanel" aria-labelledby="t-vol" hidden>
@@ -481,7 +481,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy);bo
           <div class="f"><label for="v-track">المسار المفضّل</label><select id="v-track" name="المسار"><option>التنظيم والفعاليات</option><option>الإعلام والتصميم</option><option>التعليم والتدريب</option><option>البيئة</option><option>أي مسار</option></select></div>
           <div class="f full"><label for="v-skills">مهاراتك أو خبراتك</label><textarea id="v-skills" name="المهارات" rows="3"></textarea></div>
           <label class="consent"><input type="checkbox" required> أوافق على استخدام بياناتي للتواصل معي بشأن هذا الطلب فقط، ولمن هم دون 18 عاماً: بعلم ولي الأمر وموافقته.</label>
-          <div class="foot"><button class="btn btn-navy" type="submit">أرسل طلب التطوع</button><span class="status" role="status" aria-live="polite"></span></div>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><div class="foot"><button class="btn btn-navy" type="submit">أرسل طلب التطوع</button><span class="status" role="status" aria-live="polite"></span></div>
         </form>
       </div>
       <div class="panel" id="p-ben" role="tabpanel" aria-labelledby="t-ben" hidden>
@@ -492,7 +492,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy);bo
           <div class="f"><label for="b-status">الحالة الحالية</label><select id="b-status" name="الحالة"><option>طالب</option><option>باحث عن عمل</option><option>موظف</option><option>صاحب فكرة مشروع</option></select></div>
           <div class="f full"><label for="b-city">المدينة أو المحافظة</label><input id="b-city" name="السكن"></div>
           <label class="consent"><input type="checkbox" required> أوافق على استخدام بياناتي لدراسة طلبي والتواصل معي، ولمن هم دون 18 عاماً: بعلم ولي الأمر وموافقته.</label>
-          <div class="foot"><button class="btn btn-navy" type="submit">أرسل طلب الاستفادة</button><span class="status" role="status" aria-live="polite"></span></div>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><div class="foot"><button class="btn btn-navy" type="submit">أرسل طلب الاستفادة</button><span class="status" role="status" aria-live="polite"></span></div>
         </form>
       </div>
     </div>
@@ -688,6 +688,7 @@ a.ci:hover{border-color:var(--navy)}
 /* ===== إعدادات الموقع: عدّل هذه القيم فقط ===== */
 const SITE = {
   email: "mothapersa@gmail.com",
+  formsEndpoint: "https://script.google.com/macros/s/AKfycbz5mSf60ddBOV6sAzdTCAUWn8SNfDTJ2HedYQBBvCUu52Gvm-aVXeowcNBhU118ltBR7w/exec",   // رابط استقبال الطلبات في جدول قوقل
   licenseUrl: "assets/license-muthabir.pdf"   // رابط ملف شهادة الترخيص
 };
 /* ============================================ */
@@ -725,10 +726,22 @@ const fit = () => document.querySelectorAll('.person b,.person span,.chair-id h3
     const st = f.querySelector('.status'); st.className = 'status';
     const bad = [...f.querySelectorAll('[required]')].find(el => el.type === 'checkbox' ? !el.checked : !el.value.trim());
     if (bad) { st.classList.add('err'); st.textContent = bad.type === 'checkbox' ? 'يلزم الإقرار بالموافقة قبل الإرسال.' : 'أكمل الحقل المطلوب: ' + (f.querySelector('label[for="' + bad.id + '"]') || {}).textContent; bad.focus(); return; }
-    let msg = f.dataset.kind + ' من موقع جمعية مُثابر الشبابية\n';
-    [...f.elements].forEach(el => { if (el.name && el.value.trim()) msg += '\n' + el.name + ': ' + el.value.trim(); });
-    location.href = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(f.dataset.kind) + '&body=' + encodeURIComponent(msg);
-    st.textContent = 'فُتح بريدك والطلب جاهز فيه؛ اضغط «إرسال» لإتمامه. إن لم يُفتح، راسلنا على ' + SITE.email;
+    const btn = f.querySelector('button[type=submit]');
+    const data = new URLSearchParams();
+    data.append('kind', f.dataset.kind); data.append('consent', 'yes');
+    [...f.elements].forEach(el => { if (el.name && el.value.trim()) data.append(el.name, el.value.trim()); });
+    const mailFallback = () => {
+      let msg = f.dataset.kind + ' من موقع جمعية مُثابر الشبابية\n';
+      data.forEach((v, k) => { if (k !== 'kind' && k !== 'consent' && k !== 'website') msg += '\n' + k + ': ' + v; });
+      location.href = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(f.dataset.kind) + '&body=' + encodeURIComponent(msg);
+      st.textContent = 'تعذر الإرسال المباشر، ففتحنا بريدك والطلب جاهز فيه؛ اضغط «إرسال» لإتمامه.';
+    };
+    if (!SITE.formsEndpoint || SITE.formsEndpoint.indexOf('http') !== 0) { mailFallback(); return; }
+    btn.disabled = true; st.textContent = 'جارٍ إرسال طلبك…';
+    fetch(SITE.formsEndpoint, { method: 'POST', mode: 'no-cors', body: data })
+      .then(() => { st.classList.add('ok'); st.textContent = 'وصل طلبك، شكراً لك. سنتواصل معك قريباً على الجوال الذي أدخلته.'; f.reset(); })
+      .catch(mailFallback)
+      .finally(() => { btn.disabled = false; });
   }));
 }
 </script>
