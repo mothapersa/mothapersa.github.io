@@ -610,8 +610,12 @@ a.doc:hover{border-color:var(--navy)}
     </div>
     <div class="docs">
       <a class="doc" id="license-doc" target="_blank" rel="noopener"><span class="ic">PDF</span><span><b>شهادة ترخيص الجمعية</b><small>صادرة عن المركز الوطني لتنمية القطاع غير الربحي</small></span></a>
-      <div class="doc"><span class="ic off">قريباً</span><span><b>التقرير السنوي الأول</b><small>يُنشر بعد اكتمال السنة المالية الأولى</small></span></div>
-      <div class="doc"><span class="ic off">قريباً</span><span><b>اللائحة الأساسية والسياسات</b><small>تُنشر بعد اعتمادها من مجلس الإدارة</small></span></div>
+      <div class="doc" id="ph-report"><span class="ic off">قريباً</span><span><b>التقرير السنوي الأول</b><small>يُنشر بعد اكتمال السنة المالية الأولى</small></span></div>
+      <div class="doc" id="ph-policies"><span class="ic off">قريباً</span><span><b>اللائحة الأساسية والسياسات</b><small>تُنشر بعد اعتمادها من مجلس الإدارة</small></span></div>
+    </div>
+    <div class="disc" id="disclosure" hidden>
+      <div class="disc-head"><h3>سجل الإفصاح</h3><p>يُقرأ مباشرة من نظام الجمعية الداخلي، فيعرض ما اعتُمد فعلاً. <span id="disc-upd"></span></p></div>
+      <div id="disc-body"></div>
     </div>
   </div>
 </section>
@@ -654,6 +658,11 @@ a.ci:hover{border-color:var(--navy)}
 .soc svg{width:19px;height:19px}
 .bottom{margin-top:2.8rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;font-size:.9rem}
 @media (max-width:860px){.foot-in{grid-template-columns:1fr 1fr}.foot-in>div:first-child{grid-column:1/-1}}
+.disc{margin-top:2.5rem}.disc-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;margin-bottom:1.2rem}.disc-head h3{font-size:1.35rem;font-weight:800;color:var(--navy);margin:0}.disc-head p{margin:0;color:var(--muted)}
+.disc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.dbox{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1.2rem 1.4rem}.dbox.wide{grid-column:1/-1}.dbox h4{margin:0 0 .8rem;font-size:1.1rem;font-weight:800;color:var(--navy)}
+.dbox ul{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}.dbox li{line-height:1.7}.dbox li b{color:var(--navy)}.dbox li small{display:block;color:var(--muted);font-size:.9rem}.dtag{display:inline-block;font-size:.8rem;font-weight:700;color:var(--orange-ink);background:var(--orange-50);border-radius:6px;padding:0 .45rem;margin-inline-start:.4rem}
+.dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.8rem}.dstat{background:var(--surface);border-radius:10px;padding:.8rem 1rem}.dstat b{display:block;font-size:1.7rem;font-weight:900;color:var(--navy);line-height:1.2}.dstat span{color:var(--muted);font-size:.92rem}
+.disc .docs{margin-top:0}@media (max-width:860px){.disc-grid{grid-template-columns:1fr}}
 </style>
 <footer class="site-foot">
   <div class="wrap">
@@ -689,7 +698,8 @@ a.ci:hover{border-color:var(--navy)}
 const SITE = {
   email: "mothapersa@gmail.com",
   formsEndpoint: "https://script.google.com/macros/s/AKfycbz5mSf60ddBOV6sAzdTCAUWn8SNfDTJ2HedYQBBvCUu52Gvm-aVXeowcNBhU118ltBR7w/exec",   // رابط استقبال الطلبات في جدول قوقل
-  licenseUrl: "assets/license-muthabir.pdf"   // رابط ملف شهادة الترخيص
+  licenseUrl: "assets/license-muthabir.pdf",   // رابط ملف شهادة الترخيص
+  systemUrl: "https://script.google.com/macros/s/AKfycbxxjOldhLFff88zpVRnYHjLPiTla2Lg8NOuTsvqY7ggzyc8LTjhmqbDWr38XmzQSfM9DA/exec"   // نظام الجمعية: مصدر سجل الإفصاح
 };
 /* ============================================ */
 {
@@ -744,6 +754,46 @@ const fit = () => document.querySelectorAll('.person b,.person span,.chair-id h3
       .finally(() => { btn.disabled = false; });
   }));
 }
+
+/* سجل الإفصاح: يُقرأ من نظام الجمعية، ولا يظهر إلا ما فعّلته الجمعية للنشر */
+(function () {
+  const box = document.getElementById('disclosure'); if (!box || !SITE.systemUrl) return;
+  const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const n = v => Number(v || 0).toLocaleString('en-US');
+  const dmy = v => /^\d{4}-\d\d-\d\d/.test(v || '') ? '\u2066' + v.slice(8, 10) + '/' + v.slice(5, 7) + '/' + v.slice(0, 4) + '\u2069' : (v || '');
+  const safe = u => /^https:\/\/(drive|docs)\.google\.com\//.test(u || '') ? u : '';
+  const doc = (title, sub, link) => link ? '<a class="doc" href="' + e(safe(link)) + '" target="_blank" rel="noopener"><span class="ic">PDF</span><span><b>' + e(title) + '</b><small>' + e(sub) + '</small></span></a>'
+    : '<div class="doc"><span class="ic off">معتمد</span><span><b>' + e(title) + '</b><small>' + e(sub) + '</small></span></div>';
+  window.mthbDisclosure = function (d) {
+    const parts = [], files = [], dt = v => v ? ' — اعتُمدت ' + dmy(v) : '';
+    (d.docs || []).forEach(x => files.push(doc(x.title, x.category + (x.version ? ' — الإصدار ' + x.version : '') + dt(x.approved), x.link)));
+    (d.policies || []).forEach(x => files.push(doc(x.title, 'سياسة معتمدة' + dt(x.approved), x.link)));
+    if (files.length) parts.push('<div class="dbox wide"><h4>اللوائح والسياسات والتقارير</h4><div class="docs">' + files.join('') + '</div></div>');
+    if ((d.docs || []).some(x => /التقارير|المالية/.test(x.category))) { const p = document.getElementById('ph-report'); if (p) p.hidden = true; }
+    if ((d.policies || []).length || (d.docs || []).some(x => x.category === 'الوثائق النظامية')) { const p = document.getElementById('ph-policies'); if (p) p.hidden = true; }
+    const st = [];
+    if (d.ga) st.push(['أعضاء الجمعية العمومية', d.ga.members], ['اجتماعات الجمعية العمومية المنعقدة', d.ga.meetings]);
+    if (d.impact) st.push(['المستفيدون', d.impact.beneficiaries], ['أتموا البرامج', d.impact.completed], ['المتطوعون', d.impact.volunteers], ['ساعات تطوع موثقة', d.impact.hours]);
+    if (d.finance) st.push(['إيرادات ' + d.finance.year + ' (ريال)', d.finance.revenue], ['مصروفات ' + d.finance.year + ' (ريال)', d.finance.expenses]);
+    const st2 = st.filter(x => Number(x[1]) > 0);
+    if (st2.length) parts.push('<div class="dbox wide"><h4>أرقامنا</h4><div class="dstats">' + st2.map(s => '<div class="dstat"><b>' + n(s[1]) + '</b><span>' + e(s[0]) + '</span></div>').join('') + '</div>' +
+      (d.finance ? '<p style="margin:.8rem 0 0;color:var(--muted);font-size:.9rem">الأرقام المالية من سجلات الجمعية قبل المراجعة الخارجية؛ القوائم المدققة تُنشر عند صدورها.</p>' : '') + '</div>');
+    if (d.board) {
+      const c = d.board.committees || [], dc = d.board.declarations;
+      parts.push('<div class="dbox"><h4>اللجان الدائمة</h4>' + (c.length ? '<ul>' + c.map(x => '<li><b>' + e(x.name) + '</b><small>' + e(x.members.join('، ') || 'يُعلن أعضاؤها قريباً') + '</small></li>').join('') + '</ul>' : '<p>تُشكَّل اللجان وتُعلن هنا فور اعتمادها.</p>') +
+        (dc && dc.count ? '<p style="margin:.8rem 0 0;color:var(--muted)">أفصح ' + n(dc.count) + ' من ' + n(dc.board) + ' أعضاء المجلس عن تعارض المصالح لعام ' + e(dc.year) + '.</p>' : '') + '</div>');
+    }
+    if (d.exec) parts.push('<div class="dbox"><h4>الإدارة التنفيذية</h4>' + (d.exec.length ? '<ul>' + d.exec.map(x => '<li><b>' + e(x.name) + '</b><small>' + e(x.title) + '</small></li>').join('') + '</ul>' : '<p>تُعلن عند التعيين.</p>') + '</div>');
+    if (d.goals && d.goals.length) parts.push('<div class="dbox wide"><h4>أهدافنا الاستراتيجية 2027–2031</h4><ul>' + d.goals.map(g => '<li><b>' + e(g.name) + '</b>' + (g.vision ? '<span class="dtag">' + e(g.vision) + '</span>' : '') +
+      (g.kpis.length ? '<small>' + g.kpis.map(k => e(k.name) + (k.target !== '' && k.target != null ? ': ' + e(k.target) + (k.unit === 'نسبة' ? '%' : '') : '')).join(' · ') + '</small>' : '') + '</li>').join('') + '</ul></div>');
+    if (d.complaints) parts.push('<div class="dbox"><h4>الشكاوى والاستفسارات</h4><p>' + e(d.complaints.channel) + '.</p><p style="color:var(--muted)">' + (Number(d.complaints.received) ? 'استلمنا ' + n(d.complaints.received) + ' شكوى في ' + e(d.complaints.year) + '، أُغلق منها ' + n(d.complaints.closed) + '.' : 'لم تصلنا شكاوى في ' + e(d.complaints.year) + '.') + '</p></div>');
+    if (!parts.length) return;
+    document.getElementById('disc-body').innerHTML = '<div class="disc-grid">' + parts.join('') + '</div>';
+    document.getElementById('disc-upd').textContent = 'آخر تحديث: ' + dmy(d.updated || '') + (d.updated && d.updated.length > 11 ? ' الساعة \u2066' + d.updated.slice(11, 16) + '\u2069' : '');
+    box.hidden = false;
+  };
+  const s = document.createElement('script'); s.async = true; s.src = SITE.systemUrl + '?pub=1&cb=mthbDisclosure'; document.body.appendChild(s);
+})();
 </script>
 </body>
 </html>
