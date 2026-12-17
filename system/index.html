@@ -38,7 +38,7 @@ html,body{margin:0;height:100%;background:#02254F;color:#fff;font-family:Tajawal
     .then(function (h) {
       if (!/<html/i.test(h)) throw 0;
       var head = '<meta name="viewport" content="width=device-width, initial-scale=1"><script>' + SHIM.replace(/<\//g, '<\\/') + '<\/script>';
-      if (!/<title>/i.test(h)) head += '<title>نظام مُثابر للإدارة</title>';
+      head += '<title>نظام مُثابر للإدارة</title><link rel="icon" href="../assets/icon-32.png">';
       h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + h;
       h = h.replace(/<base target="_top">/i, '');
       document.open(); document.write(h); document.close();
