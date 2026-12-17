@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>نظام مُثابر للإدارة</title>
+<link rel="icon" href="../assets/icon-32.png">
+<style>
+@font-face{font-family:Tajawal;src:url(../assets/fonts/tajawal-medium.woff2) format("woff2");font-weight:500}
+html,body{margin:0;height:100%;background:#02254F;color:#fff;font-family:Tajawal,system-ui,sans-serif}
+.ld{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:24px;box-sizing:border-box}
+.ld img{width:150px;height:auto}
+.sp{width:34px;height:34px;border:3px solid rgba(255,255,255,.25);border-top-color:#F28C28;border-radius:50%;animation:r .9s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sp{animation:none}}
+.err{max-width:420px;line-height:1.7}
+.err a,.err button{display:inline-block;margin:6px;padding:10px 20px;border-radius:10px;border:0;font:inherit;cursor:pointer;text-decoration:none}
+.err button{background:#F28C28;color:#02254F}.err a{background:rgba(255,255,255,.12);color:#fff}
+</style>
+</head>
+<body>
+<div class="ld" id="ld" role="status" aria-live="polite"><img src="../assets/logo-white.webp" alt="جمعية مُثابر الشبابية"><div class="sp" aria-hidden="true"></div><div>جارٍ فتح نظام مُثابر للإدارة…</div></div>
+<script>
+/* بوابة النظام: تفتح النظام من موقع الجمعية وتتصل بالخادم دون المرور بحسابات قوقل المسجلة في المتصفح،
+   فلا تظهر رسالة «Sorry, unable to open the file» لمن في متصفحه أكثر من حساب قوقل. */
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycbxxjOldhLFff88zpVRnYHjLPiTla2Lg8NOuTsvqY7ggzyc8LTjhmqbDWr38XmzQSfM9DA/exec';
+  var SHIM = 'window.MTHB_PORTAL=1;(function(E){function call(a,p,t){return fetch(E,{method:"POST",body:JSON.stringify({a:a,p:p,t:t}),credentials:"omit",redirect:"follow"}).then(function(r){if(!r.ok)throw new Error("تعذر الاتصال بالخادم ("+r.status+").");return r.text()}).then(function(x){if(!/^\s*\{/.test(x))throw new Error("تعذر الاتصال بالخادم. أعد المحاولة بعد قليل.");return x})}' +
+    'function run(ok,fl){return{withSuccessHandler:function(f){return run(f,fl)},withFailureHandler:function(f){return run(ok,f)},api:function(a,p,t){call(a,p,t).then(function(x){if(ok)ok(x)},function(e){if(fl)fl(e)})}}}' +
+    'window.google={script:{run:run()}}})(' + JSON.stringify(EXEC) + ');';
+  function fail(msg) {
+    document.getElementById('ld').innerHTML = '<img src="../assets/logo-white.webp" alt="جمعية مُثابر الشبابية"><div class="err"><p>' + msg + '</p><button type="button" onclick="location.reload()">إعادة المحاولة</button><a href="' + EXEC + '" rel="noopener">فتح الرابط المباشر</a></div>';
+  }
+  var q = location.search.replace(/^\?/, '');
+  fetch(EXEC + '?raw=1' + (q ? '&' + q : '') + '&_=' + Date.now(), { credentials: 'omit', redirect: 'follow' })
+    .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .then(function (h) {
+      if (!/<html/i.test(h)) throw 0;
+      var head = '<meta name="viewport" content="width=device-width, initial-scale=1"><script>' + SHIM.replace(/<\//g, '<\\/') + '<\/script>';
+      if (!/<title>/i.test(h)) head += '<title>نظام مُثابر للإدارة</title>';
+      h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + h;
+      h = h.replace(/<base target="_top">/i, '');
+      document.open(); document.write(h); document.close();
+    })
+    .catch(function () { fail('تعذر فتح النظام الآن. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.'); });
+})();
+</script>
+</body>
+</html>
