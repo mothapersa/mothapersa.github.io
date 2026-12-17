@@ -26,7 +26,11 @@ html,body{margin:0;height:100%;background:#02254F;color:#fff;font-family:Tajawal
    فلا تظهر رسالة «Sorry, unable to open the file» لمن في متصفحه أكثر من حساب قوقل. */
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycbxxjOldhLFff88zpVRnYHjLPiTla2Lg8NOuTsvqY7ggzyc8LTjhmqbDWr38XmzQSfM9DA/exec';
-  var SHIM = 'window.MTHB_PORTAL=1;(function(E){function call(a,p,t){return fetch(E,{method:"POST",body:JSON.stringify({a:a,p:p,t:t}),credentials:"omit",redirect:"follow"}).then(function(r){if(!r.ok)throw new Error("تعذر الاتصال بالخادم ("+r.status+").");return r.text()}).then(function(x){if(!/^\s*\{/.test(x))throw new Error("تعذر الاتصال بالخادم. أعد المحاولة بعد قليل.");return x})}' +
+  /* الطلب الصغير يذهب بطلب قراءة (يعمل دائماً)، والكبير كرفع الملفات بطلب إرسال */
+  var SHIM = 'window.MTHB_PORTAL=1;(function(E){function chk(r){if(!r.ok)throw new Error("تعذر الاتصال بالخادم ("+r.status+").");return r.text().then(function(x){if(!/^\s*\{/.test(x))throw new Error("تعذر الاتصال بالخادم. أعد المحاولة بعد قليل.");return x})}' +
+    'function call(a,p,t){var q="api=1&a="+encodeURIComponent(a)+"&p="+encodeURIComponent(JSON.stringify(p||{}))+(t?"&t="+encodeURIComponent(t):"");' +
+    'if(q.length<6000)return fetch(E+"?"+q,{credentials:"omit",redirect:"follow"}).then(chk);' +
+    'return fetch(E,{method:"POST",body:JSON.stringify({a:a,p:p,t:t}),credentials:"omit",redirect:"follow"}).then(chk,function(){throw new Error("هذه العملية كبيرة الحجم (كرفع ملف) ولم تُفعَّل بعد من البوابة؛ نفّذها من الرابط المباشر للنظام.")})}' +
     'function run(ok,fl){return{withSuccessHandler:function(f){return run(f,fl)},withFailureHandler:function(f){return run(ok,f)},api:function(a,p,t){call(a,p,t).then(function(x){if(ok)ok(x)},function(e){if(fl)fl(e)})}}}' +
     'window.google={script:{run:run()}}})(' + JSON.stringify(EXEC) + ');';
   function fail(msg) {
